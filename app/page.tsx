@@ -1,3 +1,73 @@
+import Image from "next/image";
+
+// os nomes de arquivo têm espaços e acentos, por isso o encodeURI no vídeo
+const VIDEO_PROFISSIONAL_DO_FUTURO =
+  "/fotos/video mostrando o off das apresentrações profissional do futuro.MOV";
+const ARTIGO_RV = "/publicartigo-realidade-virtual.pdf";
+const VIAGEM = "/fotos/viagem/Fotos do iCloud/";
+
+type Foto = { src: string; largura: number; altura: number; legenda: string };
+
+const fotosInovacao: Foto[] = [
+  {
+    src: "/fotos/sw evento apresentando.JPEG",
+    largura: 1848,
+    altura: 4000,
+    legenda: "Apresentando a ideia ao público no fim do Startup Weekend (2025)",
+  },
+  {
+    src: "/fotos/eu na organização do sw.jpg",
+    largura: 480,
+    altura: 853,
+    legenda: "Na organização do Startup Weekend Ijuí (2026)",
+  },
+  {
+    src: "/fotos/eu visitando o CELTA, ambiente de inovação e startups.JPEG",
+    largura: 1330,
+    altura: 2364,
+    legenda: "Visita ao CELTA, em Florianópolis",
+  },
+  { src: "/fotos/foto acate.JPEG", largura: 1330, altura: 2364, legenda: "ACATE, em Florianópolis" },
+];
+
+const fotosViagem: Foto[] = [
+  { src: `${VIAGEM}IMG_9529.JPG`, largura: 2048, altura: 1536, legenda: "Marabá (PA)" },
+  { src: `${VIAGEM}IMG_9191.JPEG`, largura: 1330, altura: 2365, legenda: "Onça no zoológico militar de Marabá" },
+  { src: `${VIAGEM}IMG_9169.JPEG`, largura: 1330, altura: 2365, legenda: "Arara no zoológico militar de Marabá" },
+  {
+    src: `${VIAGEM}2F7A39B2-08E6-4278-8362-040F0FAB388A.jpg`,
+    largura: 1440,
+    altura: 1800,
+    legenda: "Palácio Itamaraty, em Brasília",
+  },
+  {
+    src: `${VIAGEM}C64E550A-3085-45C9-AC5A-15420C260755.jpg`,
+    largura: 1170,
+    altura: 2080,
+    legenda: "Catedral de Brasília",
+  },
+];
+
+function Fotos({ fotos }: { fotos: Foto[] }) {
+  return (
+    <div className="columns-2 gap-4 sm:columns-3">
+      {fotos.map((f) => (
+        <figure key={f.src} className="mb-4 break-inside-avoid">
+          <Image
+            src={f.src}
+            width={f.largura}
+            height={f.altura}
+            alt={f.legenda}
+            sizes="(min-width: 640px) 240px, 50vw"
+            className="h-auto w-full rounded"
+          />
+          <figcaption className="mt-1 text-sm leading-5 opacity-70">{f.legenda}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 const experiencia = [
   {
     empresa: "Abase Sistemas",
@@ -9,6 +79,16 @@ const experiencia = [
       "Mantive e evoluí a API dos apps mobile do professor e do estudante.",
       "Trabalhei numa arquitetura multi-tenant, com um banco PostgreSQL por município: Clean Architecture, EF Core com SQL otimizado, JWT, Redis, Docker e GitLab CI/CD.",
     ],
+    midia: (
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/LjHqaT_xI-g"
+        title="Demonstração do portal do estudante"
+        loading="lazy"
+        allow="encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        className="aspect-video w-full rounded"
+      />
+    ),
   },
   {
     empresa: "Lojas Fricke",
@@ -29,6 +109,30 @@ const experiencia = [
       "Apresentei o projeto em cerca de 10 sessões no evento Profissional do Futuro, com cerca de 50 alunos cada.",
       "Fiz também palestras avulsas para quem queria conhecer a realidade virtual, de crianças a idosos, de todas as áreas.",
     ],
+    midia: (
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Image
+          src="/fotos/print predio desenvolvido na bolsa realidade virtual.png"
+          width={359}
+          height={448}
+          alt="Hall de entrada e sala de coworking do prédio recriados em realidade virtual"
+          className="h-auto w-full rounded"
+        />
+        <video
+          src={encodeURI(VIDEO_PROFISSIONAL_DO_FUTURO)}
+          // como um GIF; os controles ficam para quem precisar pausar
+          autoPlay
+          loop
+          muted
+          playsInline
+          controls
+          aria-label="Bastidores das apresentações no Profissional do Futuro"
+          className="w-full rounded"
+        >
+          <a href={encodeURI(VIDEO_PROFISSIONAL_DO_FUTURO)}>Baixar o vídeo</a>
+        </video>
+      </div>
+    ),
   },
 ];
 
@@ -65,7 +169,7 @@ const contatos = [
   ["GitHub", "https://github.com/eduardomanhabosco", "eduardomanhabosco"],
 ];
 
-const secoes = ["Sobre", "Experiência", "Tecnologias", "Projetos", "Contato"];
+const secoes = ["Sobre", "Experiência", "Tecnologias", "Projetos", "Inovação", "Viagens", "Contato"];
 
 // "Experiência" -> "experiencia", para as âncoras do menu
 const ancora = (titulo: string) =>
@@ -84,6 +188,15 @@ export default function Home() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-16 px-6 py-16 leading-7">
       <header className="flex flex-col gap-3">
+        <Image
+          src="/fotos/eu.JPEG"
+          width={4032}
+          height={6048}
+          alt="Retrato de Eduardo Manhabosco"
+          sizes="160px"
+          preload
+          className="h-auto w-40 rounded"
+        />
         <h1 className="text-4xl font-semibold tracking-tight">Eduardo Manhabosco</h1>
         <p className="text-lg">Dev full stack com foco em back-end: APIs em C#/.NET e PostgreSQL.</p>
         <p className="opacity-70">Ijuí/RS · aberto a vagas remotas · Ciência da Computação (UNIJUÍ, 2026)</p>
@@ -103,10 +216,10 @@ export default function Home() {
             portais de professores e estudantes de uma plataforma escolar usada por mais de 150 municípios. No
             TCC, fui atrás de uma dúvida minha como dev .NET: quanto custa usar um ORM?
           </p>
-          {/* As frases sobre fotos e playlists voltam quando as duas entrarem na página. */}
+          {/* A frase sobre as playlists volta quando o link do Spotify entrar na página. */}
           <p>
-            Fora do código, sou bem ativo e gosto de conhecer lugares novos. Também estou sempre com fone:
-            Charlie Brown Jr. e rap no repeat.
+            Fora do código, sou bem ativo e gosto de conhecer lugares novos. Deixei umas fotos dos passeios aqui.
+            Também estou sempre com fone: Charlie Brown Jr. e rap no repeat.
           </p>
         </Secao>
 
@@ -121,6 +234,7 @@ export default function Home() {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              {e.midia}
             </article>
           ))}
         </Secao>
@@ -145,6 +259,55 @@ export default function Home() {
               ))}
             </article>
           ))}
+          <article className="flex flex-col gap-2">
+            <h3 className="text-lg font-semibold">Artigo: realidade virtual e metaverso</h3>
+            <p>Publicado nos eventos científicos da UNIJUÍ.</p>
+            <iframe
+              src={ARTIGO_RV}
+              title="Artigo sobre realidade virtual e metaverso (PDF)"
+              loading="lazy"
+              className="h-[80vh] w-full rounded border"
+            />
+            {/* muitos celulares não exibem PDF dentro da página */}
+            <a href={ARTIGO_RV} className="underline underline-offset-4">
+              Abrir ou baixar o PDF
+            </a>
+          </article>
+        </Secao>
+
+        <Secao titulo="Inovação">
+          <p>
+            Sou apaixonado por inovação e startups. Em 2025 participei do Techstars Startup Weekend Ijuí (SW):
+            foram 3 dias criando uma ideia, que apresentei ao público no final. Gostei tanto que, em 2026, fui
+            convidado para participar da organização.
+          </p>
+          <p>
+            Essa paixão também me levou a uma viagem pelos ambientes de inovação de Florianópolis, como o CELTA e
+            a ACATE.
+          </p>
+          <Fotos fotos={fotosInovacao} />
+        </Secao>
+
+        <Secao titulo="Viagens">
+          <p>
+            Gosto de estar sempre viajando. Fomos ao Pará visitar meus tios em Marabá e acabamos ficando presos em
+            Brasília. Em Marabá conheci o zoológico militar, e gostei muito por causa da cultura diferente.
+          </p>
+          {/* foto original deitada: girada aqui, sem alterar o arquivo */}
+          <figure>
+            <div className="relative aspect-video overflow-hidden rounded">
+              <Image
+                src={`${VIAGEM}92181E7C-F719-432D-B1F7-299793BFBABE.jpg`}
+                width={1170}
+                height={2080}
+                alt="Passeio de barco com a família em Marabá"
+                sizes="(min-width: 768px) 720px, 100vw"
+                className="absolute left-1/2 top-1/2 h-auto w-[56.25%] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90"
+              />
+            </div>
+            <figcaption className="mt-1 text-sm opacity-70">Passeio de barco em Marabá</figcaption>
+          </figure>
+          <Fotos fotos={fotosViagem} />
         </Secao>
 
         <Secao titulo="Contato">

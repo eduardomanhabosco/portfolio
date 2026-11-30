@@ -1,0 +1,30 @@
+# Pendências do portfólio
+
+Atualizado em 30/11/2026. Trabalho na branch `secoes-novas` (ainda não está no site).
+
+## Como continuar em outro PC
+```
+git clone https://github.com/eduardomanhabosco/portfolio.git   # só na primeira vez
+cd portfolio
+git fetch
+git switch secoes-novas
+git pull
+npm ci
+npm run dev
+```
+
+## Validar as seções novas
+- [ ] `npm run lint` e `npm run build` (não rodados depois das seções novas)
+- [ ] Revisar textos de Inovação e Viagens e as legendas (barco e Itamaraty)
+- [ ] Título real do artigo de realidade virtual
+- [ ] Vídeo do portal e PDF abrem na página
+- [ ] Vídeo `.MOV` toca em loop; se não, converter para `.mp4`
+- [ ] Testar no celular (320 px)
+- [ ] Confirmar que as pessoas das fotos e do vídeo concordam em aparecer
+- [ ] Publicar: juntar na `main`
+
+## Depois
+- [ ] Visual novo "editorial urbano": fundo creme, preto, verde-limão e vermelho; tela cheia em faixas alternadas; nome gigante ao lado do retrato; cartões com borda preta e sombra seca; sem biblioteca nova. Refs: frednegrof.art.br e depobudget.com
+- [ ] Playlist do Spotify (e a frase sobre ela no "Sobre")
+- [ ] Resultado do TCC: decidir se volta para o texto
+- [ ] Versão em inglês
