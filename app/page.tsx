@@ -48,24 +48,29 @@ const fotosViagem: Foto[] = [
   },
 ];
 
-// uma coluna no celular, duas no tablet, três no computador;
-// a borda usa a cor do texto da faixa (preta na clara, creme na escura)
-function Fotos({ fotos }: { fotos: Foto[] }) {
+// cartões do mesmo tamanho; foto deitada ocupa duas colunas
+function Fotos({ fotos, className = "grid-cols-2" }: { fotos: Foto[]; className?: string }) {
   return (
-    <div className="gap-6 sm:columns-2 lg:columns-3">
-      {fotos.map((f) => (
-        <figure key={f.src} className="mb-6 break-inside-avoid">
-          <Image
-            src={f.src}
-            width={f.largura}
-            height={f.altura}
-            alt={f.legenda}
-            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-            className="h-auto w-full border-4 border-current"
-          />
-          <figcaption className="mt-2 font-mono text-sm">{f.legenda}</figcaption>
-        </figure>
-      ))}
+    <div className={`grid gap-4 md:gap-6 ${className}`}>
+      {fotos.map((f) => {
+        const deitada = f.largura > f.altura;
+        return (
+          <figure
+            key={f.src}
+            className={`border-4 border-tinta bg-creme p-2 text-tinta shadow-[6px_6px_0_0_var(--color-vermelho)] ${deitada ? "col-span-2" : ""}`}
+          >
+            <Image
+              src={f.src}
+              width={f.largura}
+              height={f.altura}
+              alt={f.legenda}
+              sizes="(min-width: 1024px) 300px, 50vw"
+              className={`w-full object-cover ${deitada ? "aspect-[4/3]" : "aspect-[3/4]"}`}
+            />
+            <figcaption className="mt-2 font-mono text-xs md:text-sm">{f.legenda}</figcaption>
+          </figure>
+        );
+      })}
     </div>
   );
 }
@@ -182,7 +187,7 @@ const ancora = (titulo: string) =>
 
 // marca-texto verde-limão atrás de uma palavra
 function Marca({ children }: { children: React.ReactNode }) {
-  return <mark className="box-decoration-clone bg-limao px-[0.1em] text-tinta">{children}</mark>;
+  return <mark className="inline-block bg-limao px-[0.1em] pt-[0.05em] text-tinta">{children}</mark>;
 }
 
 // cada seção é uma faixa de ponta a ponta; `cor` alterna faixas claras e escuras
@@ -201,11 +206,11 @@ function Secao({
   return (
     <section id={ancora(titulo)} className={cor}>
       <div className="mx-auto flex max-w-7xl flex-col gap-12 px-5 py-20 md:px-10 md:py-28">
-        <div>
+        <div className="text-center md:text-left">
           <p className="font-mono text-sm uppercase tracking-widest">
             {numero} · {titulo}
           </p>
-          <h2 className="mt-4 font-display text-6xl uppercase leading-[0.9] md:text-8xl lg:text-9xl">{chamada}</h2>
+          <h2 className="mt-4 font-display text-6xl uppercase leading-[1.15] md:text-8xl lg:text-9xl">{chamada}</h2>
         </div>
         {children}
       </div>
@@ -217,30 +222,29 @@ export default function Home() {
   return (
     <>
       <header id="topo" className="flex min-h-svh flex-col">
-        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 md:px-10">
-          <nav
-            aria-label="Seções"
-            className="flex flex-wrap gap-x-6 gap-y-2 border-b-4 border-tinta py-5 font-mono text-sm uppercase"
-          >
+        <nav aria-label="Seções" className="border-b-4 border-tinta">
+          <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5 px-3 py-2 font-mono text-xs font-bold uppercase md:justify-start md:gap-x-8 md:px-10 md:py-3 md:text-sm">
             {secoes.map((s) => (
-              <a key={s} href={`#${ancora(s)}`} className="hover:bg-limao">
+              <a key={s} href={`#${ancora(s)}`} className="py-1.5 hover:bg-limao">
                 {s}
               </a>
             ))}
-          </nav>
+          </div>
+        </nav>
 
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 md:px-10">
           {/* minmax(0,1fr): a coluna do nome encolhe em vez de empurrar a foto para fora da tela */}
           <div className="grid flex-1 items-center gap-10 py-12 md:grid-cols-[minmax(0,1fr)_auto]">
-            <div>
+            <div className="text-center md:text-left">
               {/* "MANHABOSCO" ocupa ~5x o tamanho da fonte; os vw abaixo fazem caber ao lado da foto */}
-              <h1 className="font-display text-[16vw] uppercase leading-[0.85] md:text-[9vw] lg:text-[length:min(10.5vw,10rem)]">
+              <h1 className="font-display text-[16vw] uppercase leading-[0.9] md:text-[9vw] lg:text-[length:min(10.5vw,10rem)]">
                 <span className="block">Eduardo</span>
                 {/* letra vazada: só o contorno, sem preenchimento */}
-                <span className="block text-transparent [-webkit-text-stroke:2px_var(--color-tinta)]">
+                <span className="mt-0.5 block text-transparent [-webkit-text-stroke:2px_var(--color-tinta)]">
                   Manhabosco
                 </span>
               </h1>
-              <p className="mt-8 max-w-2xl text-xl leading-snug md:text-2xl">
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-snug md:mx-0 md:mt-8 md:border-l-8 md:border-vermelho md:pl-4 md:text-3xl md:font-semibold">
                 Dev full stack com foco em <Marca>back-end</Marca>: APIs em C#/.NET e PostgreSQL.
               </p>
               <p className="mt-3 font-mono text-sm">
@@ -254,14 +258,14 @@ export default function Home() {
               alt="Retrato de Eduardo Manhabosco"
               sizes="(min-width: 1024px) 320px, 256px"
               preload
-              className="h-auto w-56 border-4 border-tinta shadow-[12px_12px_0_0_var(--color-tinta)] sm:w-64 lg:w-80"
+              className="h-auto w-56 justify-self-center border-4 border-tinta shadow-[12px_12px_0_0_var(--color-tinta)] sm:w-64 lg:w-80"
             />
           </div>
         </div>
 
         {/* duas cópias iguais lado a lado: quando a 1ª sai da tela, a 2ª está no lugar dela */}
         <div className="overflow-hidden bg-tinta py-4 text-limao">
-          <div className="flex w-max hover:[animation-play-state:paused] motion-safe:animate-faixa">
+          <div className="flex w-max animate-faixa hover:[animation-play-state:paused] active:[animation-play-state:paused]">
             {[0, 1].map((copia) => (
               <ul
                 key={copia}
@@ -386,27 +390,36 @@ export default function Home() {
             </>
           }
         >
-          <div className="grid max-w-5xl gap-6 text-lg md:grid-cols-2 md:text-xl">
-            <p>
-              Sou apaixonado por inovação e startups. Em 2025 participei do Techstars Startup Weekend Ijuí (SW):
-              foram 3 dias criando uma ideia, que apresentei ao público no final. Gostei tanto que, em 2026, fui
-              convidado para participar da organização.
-            </p>
-            <p>
-              Essa paixão também me levou a uma viagem pelos ambientes de inovação de Florianópolis, como o CELTA e
-              a ACATE.
-            </p>
+          <div className="grid gap-12 lg:grid-cols-2">
+            <article className="flex flex-col gap-6">
+              <h3 className="font-display text-3xl uppercase">Startup Weekend Ijuí</h3>
+              <p className="text-lg md:min-h-28 md:text-xl">
+                Sou apaixonado por inovação e startups. Em 2025 participei do Techstars Startup Weekend Ijuí (SW):
+                foram 3 dias criando uma ideia, que apresentei ao público no final. Gostei tanto que, em 2026, fui
+                convidado para participar da organização.
+              </p>
+              <Fotos fotos={fotosInovacao.slice(0, 2)} />
+            </article>
+            <article className="flex flex-col gap-6">
+              <h3 className="font-display text-3xl uppercase">Florianópolis</h3>
+              <p className="text-lg md:min-h-28 md:text-xl">
+                Essa paixão também me levou a uma viagem pelos ambientes de inovação de Florianópolis, como o CELTA e
+                a ACATE.
+              </p>
+              <Fotos fotos={fotosInovacao.slice(2)} />
+            </article>
           </div>
-          <Fotos fotos={fotosInovacao} />
         </Secao>
 
         <Secao titulo="Viagens" cor="bg-tinta text-creme" chamada={<>Sempre <Marca>viajando</Marca></>}>
           <p className="max-w-3xl text-lg md:text-xl">
-            Gosto de estar sempre viajando. Fomos ao Pará visitar meus tios em Marabá e acabamos ficando presos em
-            Brasília. Em Marabá conheci o zoológico militar, e gostei muito por causa da cultura diferente.
+            Gosto de estar sempre viajando. Uma das minhas visitas mais marcantes foi a Marabá, no Pará, onde conheci o
+            zoológico da cidade e uma cultura muito diferente da minha, o que achei muito legal. Também tivemos um
+            imprevisto na ida: ficamos presos em Brasília, mas aproveitamos o dia para conhecer a cidade. Seguem algumas
+            fotos do passeio completo.
           </p>
           {/* foto original deitada: girada aqui, sem alterar o arquivo */}
-          <figure>
+          <figure className="mx-auto w-full max-w-4xl">
             <div className="relative aspect-video overflow-hidden border-4 border-creme">
               <Image
                 src={`${VIAGEM}92181E7C-F719-432D-B1F7-299793BFBABE.jpg`}
@@ -419,7 +432,16 @@ export default function Home() {
             </div>
             <figcaption className="mt-2 font-mono text-sm">Passeio de barco em Marabá</figcaption>
           </figure>
-          <Fotos fotos={fotosViagem} />
+          <div className="flex flex-col gap-12">
+            <div className="flex flex-col gap-4">
+              <h3 className="font-display text-3xl uppercase text-limao">Marabá (PA)</h3>
+              <Fotos fotos={fotosViagem.slice(0, 3)} className="grid-cols-2 md:grid-cols-4" />
+            </div>
+            <div className="flex flex-col gap-4">
+              <h3 className="font-display text-3xl uppercase text-limao">Brasília</h3>
+              <Fotos fotos={fotosViagem.slice(3)} className="grid-cols-2 md:grid-cols-4" />
+            </div>
+          </div>
         </Secao>
 
         <Secao
