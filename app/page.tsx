@@ -189,9 +189,9 @@ export default function Home() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-16 px-6 py-16 leading-7">
       <header className="flex flex-col gap-3">
         <Image
-          src="/fotos/eu.JPEG"
-          width={4032}
-          height={6048}
+          src="/fotos/eu.jpg"
+          width={1200}
+          height={1800}
           alt="Retrato de Eduardo Manhabosco"
           sizes="160px"
           preload
