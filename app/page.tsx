@@ -218,8 +218,8 @@ export default function Home() {
           </p>
           {/* A frase sobre as playlists volta quando o link do Spotify entrar na página. */}
           <p>
-            Fora do código, sou bem ativo e gosto de conhecer lugares novos. Deixei umas fotos dos passeios aqui.
-            Também estou sempre com fone: Charlie Brown Jr. e rap no repeat.
+            Fora do código, sou bem ativo e gosto de praticar esportes e conhecer lugares novos. Também estou
+            sempre com fone: Charlie Brown Jr. e rap no repeat 🤘
           </p>
         </Secao>
 
