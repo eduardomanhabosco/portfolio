@@ -48,20 +48,22 @@ const fotosViagem: Foto[] = [
   },
 ];
 
+// uma coluna no celular, duas no tablet, três no computador;
+// a borda usa a cor do texto da faixa (preta na clara, creme na escura)
 function Fotos({ fotos }: { fotos: Foto[] }) {
   return (
-    <div className="columns-2 gap-4 sm:columns-3">
+    <div className="gap-6 sm:columns-2 lg:columns-3">
       {fotos.map((f) => (
-        <figure key={f.src} className="mb-4 break-inside-avoid">
+        <figure key={f.src} className="mb-6 break-inside-avoid">
           <Image
             src={f.src}
             width={f.largura}
             height={f.altura}
             alt={f.legenda}
-            sizes="(min-width: 640px) 240px, 50vw"
-            className="h-auto w-full rounded"
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+            className="h-auto w-full border-4 border-current"
           />
-          <figcaption className="mt-1 text-sm leading-5 opacity-70">{f.legenda}</figcaption>
+          <figcaption className="mt-2 font-mono text-sm">{f.legenda}</figcaption>
         </figure>
       ))}
     </div>
@@ -86,7 +88,7 @@ const experiencia = [
         loading="lazy"
         allow="encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
-        className="aspect-video w-full rounded"
+        className="aspect-video w-full border-4 border-tinta"
       />
     ),
   },
@@ -116,7 +118,7 @@ const experiencia = [
           width={359}
           height={448}
           alt="Hall de entrada e sala de coworking do prédio recriados em realidade virtual"
-          className="h-auto w-full rounded"
+          className="h-auto w-full border-4 border-tinta"
         />
         <video
           src={encodeURI(VIDEO_PROFISSIONAL_DO_FUTURO)}
@@ -127,7 +129,7 @@ const experiencia = [
           playsInline
           controls
           aria-label="Bastidores das apresentações no Profissional do Futuro"
-          className="w-full rounded"
+          className="w-full border-4 border-tinta"
         >
           <a href={encodeURI(VIDEO_PROFISSIONAL_DO_FUTURO)}>Baixar o vídeo</a>
         </video>
@@ -143,6 +145,9 @@ const tecnologias = [
   ["Arquitetura", "Clean Architecture, multi-tenant, Repository, injeção de dependência"],
   ["Testes", "xUnit"],
 ];
+
+// a faixa que passa no topo usa a mesma lista, item por item
+const pilha = tecnologias.flatMap(([, lista]) => lista.split(", "));
 
 const projetos = [
   {
@@ -169,160 +174,287 @@ const contatos = [
   ["GitHub", "https://github.com/eduardomanhabosco", "eduardomanhabosco"],
 ];
 
-const secoes = ["Sobre", "Experiência", "Tecnologias", "Projetos", "Inovação", "Viagens", "Contato"];
+const secoes = ["Sobre", "Experiência", "Pesquisa e projetos", "Inovação", "Viagens", "Contato"];
 
-// "Experiência" -> "experiencia", para as âncoras do menu
+// "Pesquisa e projetos" -> "pesquisa-e-projetos", para as âncoras do menu
 const ancora = (titulo: string) =>
-  titulo.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  titulo.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/ /g, "-");
 
-function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+// marca-texto verde-limão atrás de uma palavra
+function Marca({ children }: { children: React.ReactNode }) {
+  return <mark className="box-decoration-clone bg-limao px-[0.1em] text-tinta">{children}</mark>;
+}
+
+// cada seção é uma faixa de ponta a ponta; `cor` alterna faixas claras e escuras
+function Secao({
+  titulo,
+  chamada,
+  cor,
+  children,
+}: {
+  titulo: string;
+  chamada: React.ReactNode;
+  cor: string;
+  children: React.ReactNode;
+}) {
+  const numero = String(secoes.indexOf(titulo) + 1).padStart(2, "0");
   return (
-    <section id={ancora(titulo)} className="flex flex-col gap-4">
-      <h2 className="text-2xl font-semibold tracking-tight">{titulo}</h2>
-      {children}
+    <section id={ancora(titulo)} className={cor}>
+      <div className="mx-auto flex max-w-7xl flex-col gap-12 px-5 py-20 md:px-10 md:py-28">
+        <div>
+          <p className="font-mono text-sm uppercase tracking-widest">
+            {numero} · {titulo}
+          </p>
+          <h2 className="mt-4 font-display text-6xl uppercase leading-[0.9] md:text-8xl lg:text-9xl">{chamada}</h2>
+        </div>
+        {children}
+      </div>
     </section>
   );
 }
 
 export default function Home() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-16 px-6 py-16 leading-7">
-      <header className="flex flex-col gap-3">
-        <Image
-          src="/fotos/eu.jpg"
-          width={1200}
-          height={1800}
-          alt="Retrato de Eduardo Manhabosco"
-          sizes="160px"
-          preload
-          className="h-auto w-40 rounded"
-        />
-        <h1 className="text-4xl font-semibold tracking-tight">Eduardo Manhabosco</h1>
-        <p className="text-lg">Dev full stack com foco em back-end: APIs em C#/.NET e PostgreSQL.</p>
-        <p className="opacity-70">Ijuí/RS · aberto a vagas remotas · Ciência da Computação (UNIJUÍ, 2026)</p>
-        <nav aria-label="Seções" className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-          {secoes.map((s) => (
-            <a key={s} href={`#${ancora(s)}`} className="underline underline-offset-4">
-              {s}
-            </a>
-          ))}
-        </nav>
-      </header>
+    <>
+      <header id="topo" className="flex min-h-svh flex-col">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 md:px-10">
+          <nav
+            aria-label="Seções"
+            className="flex flex-wrap gap-x-6 gap-y-2 border-b-4 border-tinta py-5 font-mono text-sm uppercase"
+          >
+            {secoes.map((s) => (
+              <a key={s} href={`#${ancora(s)}`} className="hover:bg-limao">
+                {s}
+              </a>
+            ))}
+          </nav>
 
-      <main className="flex flex-col gap-16">
-        <Secao titulo="Sobre">
-          <p>
-            Sou o Eduardo, dev de Ijuí, no interior do RS. Nos últimos dois anos, construí do banco à tela os
-            portais de professores e estudantes de uma plataforma escolar usada por mais de 150 municípios. No
-            TCC, fui atrás de uma dúvida minha como dev .NET: quanto custa usar um ORM?
-          </p>
-          {/* A frase sobre as playlists volta quando o link do Spotify entrar na página. */}
-          <p>
-            Fora do código, sou bem ativo e gosto de praticar esportes e conhecer lugares novos. Também estou
-            sempre com fone: Charlie Brown Jr. e rap no repeat 🤘
-          </p>
-        </Secao>
+          {/* minmax(0,1fr): a coluna do nome encolhe em vez de empurrar a foto para fora da tela */}
+          <div className="grid flex-1 items-center gap-10 py-12 md:grid-cols-[minmax(0,1fr)_auto]">
+            <div>
+              {/* "MANHABOSCO" ocupa ~5x o tamanho da fonte; os vw abaixo fazem caber ao lado da foto */}
+              <h1 className="font-display text-[16vw] uppercase leading-[0.85] md:text-[9vw] lg:text-[length:min(10.5vw,10rem)]">
+                <span className="block">Eduardo</span>
+                {/* letra vazada: só o contorno, sem preenchimento */}
+                <span className="block text-transparent [-webkit-text-stroke:2px_var(--color-tinta)]">
+                  Manhabosco
+                </span>
+              </h1>
+              <p className="mt-8 max-w-2xl text-xl leading-snug md:text-2xl">
+                Dev full stack com foco em <Marca>back-end</Marca>: APIs em C#/.NET e PostgreSQL.
+              </p>
+              <p className="mt-3 font-mono text-sm">
+                Ijuí/RS · aberto a vagas remotas · Ciência da Computação (UNIJUÍ, 2026)
+              </p>
+            </div>
+            <Image
+              src="/fotos/eu.jpg"
+              width={1200}
+              height={1800}
+              alt="Retrato de Eduardo Manhabosco"
+              sizes="(min-width: 1024px) 320px, 256px"
+              preload
+              className="h-auto w-56 border-4 border-tinta shadow-[12px_12px_0_0_var(--color-tinta)] sm:w-64 lg:w-80"
+            />
+          </div>
+        </div>
 
-        <Secao titulo="Experiência">
-          {experiencia.map((e) => (
-            <article key={e.empresa} className="flex flex-col gap-2">
-              <h3 className="text-lg font-semibold">{e.empresa}</h3>
-              <p className="opacity-70">{[e.cargo, e.periodo].filter(Boolean).join(" · ")}</p>
-              {e.resumo && <p>{e.resumo}</p>}
-              <ul className="list-disc space-y-1 pl-5">
-                {e.itens.map((item) => (
-                  <li key={item}>{item}</li>
+        {/* duas cópias iguais lado a lado: quando a 1ª sai da tela, a 2ª está no lugar dela */}
+        <div className="overflow-hidden bg-tinta py-4 text-limao">
+          <div className="flex w-max hover:[animation-play-state:paused] motion-safe:animate-faixa">
+            {[0, 1].map((copia) => (
+              <ul
+                key={copia}
+                aria-label={copia === 0 ? "Tecnologias" : undefined}
+                aria-hidden={copia === 1}
+                className="flex shrink-0 gap-8 pr-8 font-display text-3xl uppercase"
+              >
+                {pilha.map((t) => (
+                  <li key={t} className="flex items-center gap-8">
+                    {t}
+                    <span className="text-vermelho">✦</span>
+                  </li>
                 ))}
               </ul>
-              {e.midia}
-            </article>
-          ))}
-        </Secao>
-
-        <Secao titulo="Tecnologias">
-          <dl className="flex flex-col gap-2">
-            {tecnologias.map(([area, lista]) => (
-              <div key={area}>
-                <dt className="inline font-semibold">{area}: </dt>
-                <dd className="inline">{lista}</dd>
-              </div>
             ))}
-          </dl>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <Secao titulo="Sobre" cor="bg-tinta text-creme" chamada={<>Do banco <Marca>à tela</Marca></>}>
+          <div className="grid gap-12 lg:grid-cols-2">
+            <div className="flex max-w-2xl flex-col gap-5 text-lg md:text-xl">
+              <p>
+                Sou o Eduardo, dev de Ijuí, no interior do RS. Nos últimos dois anos, construí do banco à tela os
+                portais de professores e estudantes de uma plataforma escolar usada por mais de 150 municípios. No
+                TCC, fui atrás de uma dúvida minha como dev .NET: quanto custa usar um ORM?
+              </p>
+              {/* A frase sobre as playlists volta quando o link do Spotify entrar na página. */}
+              <p>
+                Fora do código, sou bem ativo e gosto de praticar esportes e conhecer lugares novos. Também estou
+                sempre com fone: Charlie Brown Jr. e rap no repeat 🤘
+              </p>
+            </div>
+            <div>
+              <h3 className="font-mono text-sm uppercase tracking-widest text-limao">Tecnologias</h3>
+              <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+                {tecnologias.map(([area, lista]) => (
+                  <div key={area} className="border-2 border-creme p-4">
+                    <dt className="font-display text-xl uppercase text-limao">{area}</dt>
+                    <dd className="mt-1">{lista}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
         </Secao>
 
-        <Secao titulo="Projetos">
-          {projetos.map((p) => (
-            <article key={p.nome} className="flex flex-col gap-2">
-              <h3 className="text-lg font-semibold">{p.nome}</h3>
-              {p.paragrafos.map((texto) => (
-                <p key={texto}>{texto}</p>
-              ))}
-            </article>
-          ))}
-          <article className="flex flex-col gap-2">
-            <h3 className="text-lg font-semibold">Artigo: realidade virtual e metaverso</h3>
-            <p>Publicado nos eventos científicos da UNIJUÍ.</p>
+        <Secao titulo="Experiência" cor="bg-creme" chamada={<>Onde já <Marca>trabalhei</Marca></>}>
+          <div className="flex flex-col gap-12">
+            {experiencia.map((e) => (
+              <article
+                key={e.empresa}
+                className={`grid gap-8 border-4 border-tinta bg-white p-6 shadow-[10px_10px_0_0_var(--color-tinta)] md:p-10 ${e.midia ? "lg:grid-cols-2" : ""}`}
+              >
+                <div className="flex flex-col gap-3">
+                  <p className="w-fit bg-limao px-2 py-0.5 font-mono text-sm">{e.periodo}</p>
+                  <h3 className="font-display text-3xl uppercase leading-none md:text-4xl">{e.empresa}</h3>
+                  <p className="font-semibold">{e.cargo}</p>
+                  {e.resumo && <p>{e.resumo}</p>}
+                  <ul className="list-disc space-y-2 pl-5">
+                    {e.itens.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+                {e.midia}
+              </article>
+            ))}
+          </div>
+        </Secao>
+
+        <Secao
+          titulo="Pesquisa e projetos"
+          cor="bg-tinta text-creme"
+          chamada={
+            <>
+              Pesquisa <span className="text-vermelho">&</span> projetos
+            </>
+          }
+        >
+          <div className="grid gap-8 md:grid-cols-3">
+            {projetos.map((p) => (
+              <article
+                key={p.nome}
+                className="flex flex-col gap-3 bg-creme p-6 text-tinta shadow-[8px_8px_0_0_var(--color-limao)]"
+              >
+                <h3 className="font-display text-2xl uppercase leading-tight">{p.nome}</h3>
+                {p.paragrafos.map((texto) => (
+                  <p key={texto}>{texto}</p>
+                ))}
+              </article>
+            ))}
+          </div>
+          <article className="grid gap-6 bg-creme p-6 text-tinta shadow-[8px_8px_0_0_var(--color-limao)] md:p-10 lg:grid-cols-[1fr_2fr]">
+            <div className="flex flex-col gap-3">
+              <h3 className="font-display text-2xl uppercase leading-tight">Artigo: realidade virtual e metaverso</h3>
+              <p>Publicado nos eventos científicos da UNIJUÍ.</p>
+              {/* muitos celulares não exibem PDF dentro da página */}
+              <a
+                href={ARTIGO_RV}
+                className="w-fit border-2 border-tinta bg-limao px-4 py-2 font-mono text-sm uppercase hover:bg-white"
+              >
+                Abrir ou baixar o PDF
+              </a>
+            </div>
             <iframe
               src={ARTIGO_RV}
               title="Artigo sobre realidade virtual e metaverso (PDF)"
               loading="lazy"
-              className="h-[80vh] w-full rounded border"
+              className="h-[70vh] w-full border-4 border-tinta"
             />
-            {/* muitos celulares não exibem PDF dentro da página */}
-            <a href={ARTIGO_RV} className="underline underline-offset-4">
-              Abrir ou baixar o PDF
-            </a>
           </article>
         </Secao>
 
-        <Secao titulo="Inovação">
-          <p>
-            Sou apaixonado por inovação e startups. Em 2025 participei do Techstars Startup Weekend Ijuí (SW):
-            foram 3 dias criando uma ideia, que apresentei ao público no final. Gostei tanto que, em 2026, fui
-            convidado para participar da organização.
-          </p>
-          <p>
-            Essa paixão também me levou a uma viagem pelos ambientes de inovação de Florianópolis, como o CELTA e
-            a ACATE.
-          </p>
+        <Secao
+          titulo="Inovação"
+          cor="bg-limao text-tinta"
+          chamada={
+            <>
+              Inovação e <span className="text-vermelho">startups</span>
+            </>
+          }
+        >
+          <div className="grid max-w-5xl gap-6 text-lg md:grid-cols-2 md:text-xl">
+            <p>
+              Sou apaixonado por inovação e startups. Em 2025 participei do Techstars Startup Weekend Ijuí (SW):
+              foram 3 dias criando uma ideia, que apresentei ao público no final. Gostei tanto que, em 2026, fui
+              convidado para participar da organização.
+            </p>
+            <p>
+              Essa paixão também me levou a uma viagem pelos ambientes de inovação de Florianópolis, como o CELTA e
+              a ACATE.
+            </p>
+          </div>
           <Fotos fotos={fotosInovacao} />
         </Secao>
 
-        <Secao titulo="Viagens">
-          <p>
+        <Secao titulo="Viagens" cor="bg-tinta text-creme" chamada={<>Sempre <Marca>viajando</Marca></>}>
+          <p className="max-w-3xl text-lg md:text-xl">
             Gosto de estar sempre viajando. Fomos ao Pará visitar meus tios em Marabá e acabamos ficando presos em
             Brasília. Em Marabá conheci o zoológico militar, e gostei muito por causa da cultura diferente.
           </p>
           {/* foto original deitada: girada aqui, sem alterar o arquivo */}
           <figure>
-            <div className="relative aspect-video overflow-hidden rounded">
+            <div className="relative aspect-video overflow-hidden border-4 border-creme">
               <Image
                 src={`${VIAGEM}92181E7C-F719-432D-B1F7-299793BFBABE.jpg`}
                 width={1170}
                 height={2080}
                 alt="Passeio de barco com a família em Marabá"
-                sizes="(min-width: 768px) 720px, 100vw"
+                sizes="(min-width: 1280px) 680px, 56vw"
                 className="absolute left-1/2 top-1/2 h-auto w-[56.25%] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90"
               />
             </div>
-            <figcaption className="mt-1 text-sm opacity-70">Passeio de barco em Marabá</figcaption>
+            <figcaption className="mt-2 font-mono text-sm">Passeio de barco em Marabá</figcaption>
           </figure>
           <Fotos fotos={fotosViagem} />
         </Secao>
 
-        <Secao titulo="Contato">
-          <ul className="space-y-1">
+        <Secao
+          titulo="Contato"
+          cor="bg-creme"
+          chamada={
+            <>
+              Vamos <span className="text-vermelho">conversar</span>?
+            </>
+          }
+        >
+          <ul className="grid gap-8 md:grid-cols-3">
             {contatos.map(([rotulo, href, texto]) => (
               <li key={rotulo}>
-                {rotulo}:{" "}
-                <a href={href} className="break-all underline underline-offset-4">
-                  {texto}
+                <a
+                  href={href}
+                  className="flex h-full flex-col gap-2 border-4 border-tinta bg-white p-6 shadow-[8px_8px_0_0_var(--color-tinta)] hover:bg-limao"
+                >
+                  <span className="font-mono text-sm uppercase tracking-widest">{rotulo}</span>
+                  <span className="break-all text-lg font-semibold">{texto}</span>
                 </a>
               </li>
             ))}
           </ul>
         </Secao>
       </main>
-    </div>
+
+      <footer className="bg-tinta text-creme">
+        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-5 py-8 font-mono text-sm md:px-10">
+          <p>Eduardo Manhabosco · 2026</p>
+          <a href="#topo" className="hover:text-limao">
+            Voltar ao topo ↑
+          </a>
+        </div>
+      </footer>
+    </>
   );
 }
